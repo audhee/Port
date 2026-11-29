@@ -1,7 +1,7 @@
 import type { Transition, Variants } from 'framer-motion';
 
-/** Premium ease — soft settle, never snappy */
-export const EASE_PREMIUM = [0.16, 1, 0.3, 1] as const;
+/** Dock ease from the design system */
+export const EASE_PREMIUM = [0.19, 1, 0.22, 1] as const;
 
 export const VIEWPORT_ONCE = {
   once: true,

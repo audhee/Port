@@ -8,12 +8,12 @@ import {
 } from '@/lib/motion';
 
 const SKILLS = [
-  'JAVA',
-  'PYTHON',
-  'AI AUTOMATION',
-  'AI AGENTS',
-  'REACT',
-  'SPRING BOOT',
+  'Java',
+  'Python',
+  'AI automation',
+  'AI agents',
+  'React',
+  'Spring Boot',
 ] as const;
 
 const COPIES = 3;
@@ -64,7 +64,7 @@ export default function TechMarquee() {
         <span className="tech-marquee__label-dot" aria-hidden>
           •
         </span>
-        Tech Stack
+        Tech stack
         <span className="tech-marquee__label-dot" aria-hidden>
           •
         </span>

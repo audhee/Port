@@ -17,13 +17,12 @@ import {
   VIEWPORT_ONCE,
   fadeUp,
   fadeUpScale,
-  popIn,
   staggerContainer,
   transitionBase,
   staggerFast,
 } from '@/lib/motion';
 
-type AchievementCategory = 'PUBLICATIONS' | 'PATENT' | 'AWARDS' | 'PROGRAM' | 'COMPETITION';
+type AchievementCategory = 'Publication' | 'Patent' | 'Award' | 'Program' | 'Competition';
 
 type Achievement = {
   title: string;
@@ -35,54 +34,46 @@ type Achievement = {
 
 const ACHIEVEMENTS: Achievement[] = [
   {
-    title: '1st Place — The Bug Hunt(C, Python, Java Debugging)',
+    title: '1st place — The Bug Hunt (C, Python, Java debugging)',
     description:
       'Secured 1st place in The Bug Hunt, a competitive debugging challenge involving Python, Java, and C.',
     icon: Trophy,
     featured: false,
-    category: 'COMPETITION',
+    category: 'Competition',
   },
   {
-    title: 'Best Performing Intern',
+    title: 'Best performing intern',
     description:
       'Recognized as the Best Performing Intern and retained with a paid internship offer based on performance.',
     icon: Star,
     featured: false,
-    category: 'AWARD',
+    category: 'Award',
   },
   {
-    title: 'Maker Space Program',
+    title: 'Maker Space program',
     description:
       'Selected for an institution-backed R&D program supporting innovation, ideation, and project development.',
     icon: FlaskConical,
     featured: false,
-    category: 'PROGRAM',
+    category: 'Program',
   },
   {
-    title: 'Research Publication',
+    title: 'Research publication',
     description:
       'Published the research paper "Transforming Public Administration Through Smart Civic Engagement in the Digital Age."',
     icon: FileText,
     featured: true,
-    category: 'PUBLICATION',
+    category: 'Publication',
   },
   {
-    title: 'Patent Application Accepted — Real-Time AI-Based Surveillance System',
+    title: 'Patent application accepted — real-time AI-based surveillance system',
     description:
       'Loitering and unattended object detection using detector-tracker fusion and dwell-time analysis.',
     icon: ShieldCheck,
     featured: true,
-    category: 'PATENT',
+    category: 'Patent',
   },
 ];
-
-const CATEGORY_COLORS: Record<AchievementCategory, { glow: string; badge: string; text: string }> = {
-  PUBLICATION: { glow: 'from-primary/20 to-primary/20', badge: 'from-primary/30 to-primary/30', text: 'text-primary' },
-  PATENT: { glow: 'from-primary/20 to-primary/20', badge: 'from-primary/30 to-primary/30', text: 'text-primary' },
-  AWARD: { glow: 'from-primary/20 to-primary/20', badge: 'from-primary/30 to-primary/30', text: 'text-primary' },
-  PROGRAM: { glow: 'from-primary/20 to-primary/20', badge: 'from-primary/30 to-primary/30', text: 'text-primary' },
-  COMPETITION: { glow: 'from-primary/20 to-primary/20', badge: 'from-primary/30 to-primary/30', text: 'text-primary' },
-};
 
 type CodingProfile = {
   platform: string;
@@ -97,7 +88,7 @@ type CodingProfile = {
 const CODING_PROFILES: CodingProfile[] = [
   {
     platform: 'GeeksforGeeks',
-    prefix: 'Institute Rank #',
+    prefix: 'Institute rank #',
     value: 101,
     suffix: '',
     description: 'Ranked #101 among students across the institute.',
@@ -108,7 +99,7 @@ const CODING_PROFILES: CodingProfile[] = [
     platform: 'LeetCode',
     prefix: '',
     value: 200,
-    suffix: '+ Problems Solved',
+    suffix: '+ problems solved',
     description: 'Solved 200+ problems across data structures and algorithms.',
     icon: Target,
     link: 'https://leetcode.com',
@@ -121,7 +112,7 @@ export default function Achievements() {
   const standard = ACHIEVEMENTS.filter((a) => !a.featured);
 
   return (
-    <section id="achievements" className="relative bg-bg px-6 py-16 md:px-10 md:py-20">
+    <section id="achievements" className="relative bg-canvas px-6 py-16 md:px-10 md:py-20">
       <div className="mx-auto max-w-6xl">
         <motion.div
           className="mb-8 md:mb-10"
@@ -130,20 +121,16 @@ export default function Achievements() {
           viewport={VIEWPORT_ONCE}
           variants={staggerContainer}
         >
-          <motion.span
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary"
-            variants={fadeUp}
-            transition={transitionBase}
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Achievements
+          <motion.span className="kicker" variants={fadeUp} transition={transitionBase}>
+            <span className="kicker-dot" />
+            Proof of work
           </motion.span>
           <motion.h2
-            className="mt-4 text-3xl font-bold tracking-tight text-text sm:text-4xl md:text-5xl tracking-tight-heading"
+            className="mt-4 font-light text-xl tracking-tight text-fg md:text-display"
             variants={fadeUp}
             transition={transitionBase}
           >
-            Proof of Work
+            Achievements
           </motion.h2>
         </motion.div>
 
@@ -164,16 +151,16 @@ export default function Achievements() {
 
         <div className="mt-12 md:mt-16">
           <motion.h3
-            className="text-xl font-semibold tracking-tight text-text md:text-2xl"
+            className="font-light text-lg tracking-tight text-fg md:text-xl"
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={transitionBase}
           >
-            Coding Profiles
+            Coding profiles
           </motion.h3>
           <motion.div
-            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-6"
+            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
             initial={reduceMotion ? false : 'hidden'}
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
@@ -197,91 +184,27 @@ function AchievementCard({
   featured?: boolean;
 }) {
   const Icon = achievement.icon;
-  const colors = CATEGORY_COLORS[achievement.category];
 
   return (
     <motion.article
       variants={fadeUpScale}
       transition={{ duration: 0.65, ease: EASE_PREMIUM }}
-      className={`group relative flex flex-col rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1 md:p-7 ${
-        featured
-          ? 'col-span-1 md:col-span-3 border-white/[0.12] bg-surface-elevated'
-          : 'col-span-1 md:col-span-2 border-white/[0.08] bg-surface'
+      className={`card group relative flex flex-col p-6 md:p-7 ${
+        featured ? 'col-span-1 md:col-span-3' : 'col-span-1 md:col-span-2'
       }`}
-      style={{
-        boxShadow: featured
-          ? '0 4px 24px -8px rgba(0, 0, 0, 0.4)'
-          : '0 2px 16px -6px rgba(0, 0, 0, 0.3)',
-      }}
-      whileHover={{
-        boxShadow: featured
-          ? '0 8px 32px -8px rgba(180, 197, 186, 0.15)'
-          : '0 4px 24px -6px rgba(180, 197, 186, 0.1)',
-        borderColor: featured ? 'rgba(180, 197, 186, 0.35)' : 'rgba(180, 197, 186, 0.25)',
-      }}
     >
-      {featured && (
-        <motion.div
-          className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500"
-          style={{
-            background: `linear-gradient(90deg, transparent, rgba(180, 197, 186, 0.1), transparent)`,
-            backgroundSize: '200% 100%',
-          }}
-          animate={{
-            backgroundPosition: ['200% 0', '-200% 0'],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            repeatType: 'loop',
-            ease: 'linear',
-          }}
-          whileHover={{ opacity: 1 }}
-        />
-      )}
-
-      <div
-        className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${colors.glow} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
-      />
-
       <div className="relative">
-        <motion.span
-          className={`inline-block text-[10px] font-bold uppercase tracking-[0.2em] ${colors.text} mb-3 font-body`}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
-        >
-          {achievement.category}
-        </motion.span>
+        <span className="mb-3 inline-block text-xs text-accent-text">{achievement.category}</span>
 
-        <motion.div
-          variants={popIn}
-          className={`relative flex h-16 w-16 items-center justify-center rounded-2xl border bg-gradient-to-br ${colors.badge} transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg ${
-            featured ? 'border-white/[0.12]' : 'border-white/[0.08]'
-          }`}
-          whileHover={{
-            boxShadow: '0 0 24px rgba(180, 197, 186, 0.4)',
-          }}
-        >
-          <motion.div
-            className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${colors.glow} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
-          />
-          <Icon
-            className={`relative h-8 w-8 ${colors.text} transition-colors duration-300`}
-          />
-        </motion.div>
+        <div className="flex h-12 w-12 items-center justify-center rounded-md border border-line text-accent-light">
+          <Icon className="h-6 w-6" />
+        </div>
 
-        <h3
-          className={`mt-5 font-bold tracking-tight text-text ${
-            featured ? 'text-xl md:text-2xl' : 'text-lg md:text-xl'
-          }`}
-        >
+        <h3 className={`mt-5 font-normal tracking-tight text-fg ${featured ? 'text-lg' : 'text-base'}`}>
           {achievement.title}
         </h3>
 
-        <p className="mt-2.5 text-sm leading-relaxed text-text-secondary md:text-base">
-          {achievement.description}
-        </p>
+        <p className="mt-2.5 text-sm text-fg-muted">{achievement.description}</p>
       </div>
     </motion.article>
   );
@@ -305,41 +228,23 @@ function CodingProfileCard({ profile }: { profile: CodingProfile }) {
       rel="noopener noreferrer"
       variants={fadeUpScale}
       transition={{ duration: 0.65, ease: EASE_PREMIUM }}
-      className="group relative flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-surface p-6 transition-all duration-300 hover:-translate-y-1 md:p-7"
-      style={{
-        boxShadow: '0 2px 16px -6px rgba(0, 0, 0, 0.3)',
-      }}
-      whileHover={{
-        boxShadow: '0 4px 24px -6px rgba(180, 197, 186, 0.1)',
-        borderColor: 'rgba(180, 197, 186, 0.35)',
-        backgroundColor: 'rgba(180, 197, 186, 0.12)',
-      }}
+      className="card group relative flex items-center gap-5 p-6 focus-visible:shadow-focus md:p-7"
     >
-      <motion.div
-        variants={popIn}
-        className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-gradient-to-br from-primary/20 to-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:border-primary/30"
-        whileHover={{
-          boxShadow: '0 0 24px rgba(180, 197, 186, 0.3)',
-        }}
-      >
-        <Icon className="h-7 w-7 text-primary transition-colors duration-300" />
-      </motion.div>
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line text-accent-light">
+        <Icon className="h-6 w-6" />
+      </div>
 
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <h4 className="text-lg font-bold tracking-tight text-text">
-            {profile.platform}
-          </h4>
-          <ExternalLink className="h-4 w-4 text-text-muted transition-colors duration-300 group-hover:text-primary" />
+          <h4 className="text-lg font-normal tracking-tight text-fg">{profile.platform}</h4>
+          <ExternalLink className="h-4 w-4 text-fg-muted transition-colors duration-300 group-hover:text-accent-light" />
         </div>
-        <p className="mt-1 text-base font-semibold text-primary tabular-nums">
+        <p className="mt-1 text-base text-accent-text tabular-nums">
           {profile.prefix}
           {count}
           {profile.suffix}
         </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-          {profile.description}
-        </p>
+        <p className="mt-1.5 text-sm text-fg-muted">{profile.description}</p>
       </div>
     </motion.a>
   );

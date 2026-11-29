@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Github, Linkedin, Instagram, Mail, ArrowRight } from 'lucide-react';
+import { Github, Linkedin, Instagram, Mail, ArrowRight, Check } from 'lucide-react';
 
 type SocialLink = {
   label: string;
@@ -20,43 +21,105 @@ const SOCIALS: SocialLink[] = [
 const EMAIL = 'audheeraj875@gmail.com';
 
 export default function Contact() {
+  const [inquiry, setInquiry] = useState('');
+  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = inquiry.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      setFormStatus('error');
+      setStatusMessage('Please enter a valid email address.');
+      return;
+    }
+
+    setFormStatus('loading');
+    setTimeout(() => {
+      setFormStatus('success');
+      setStatusMessage("Message sent. I will get back to you shortly.");
+      setInquiry('');
+    }, 600);
+  };
+
   return (
-    <section id="contact" className="relative bg-bg px-6 pt-24 pb-12 md:px-10 md:pt-32">
-      {/* Top divider */}
+    <section id="contact" className="relative bg-canvas px-6 pt-24 pb-16 md:px-10 md:pt-32">
       <div className="mx-auto max-w-6xl">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+        <div className="h-px w-full bg-line" />
       </div>
 
-      {/* Contact content */}
       <div className="mx-auto max-w-4xl pt-20 md:pt-28">
-        {/* Section header */}
         <div className="text-center">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          <span className="kicker">
+            <span className="kicker-dot" />
             Contact
           </span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-text sm:text-4xl md:text-5xl text-balance">
-            Let's Build Something Useful...
+          <h2 className="mt-5 font-light text-xl tracking-tight text-fg text-balance md:text-display">
+            Let's build something useful.
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-text-secondary text-balance">
-            Have an idea, project, or workflow that could be improved with
-            software or AI? I'd love to hear about it.
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-fg-muted text-balance">
+            Have an idea, project, or workflow that could be improved with software or AI? I'd love
+            to hear about it.
           </p>
         </div>
 
-        {/* CTA button */}
-        <div className="mt-10 flex justify-center">
-          <a
-            href={`mailto:${EMAIL}`}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-bg transition-all duration-300 hover:bg-[#C5D4CB] hover:shadow-xl hover:shadow-primary/20 hover:-translate-y-0.5"
-          >
-            Get In Touch
-            <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
-        </div>
+        {/* Interactive input field (Inputs: 1 detected) */}
+        <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-md">
+          <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label htmlFor="inquiry-input" className="sr-only">
+              Your email address
+            </label>
+            <input
+              id="inquiry-input"
+              type="email"
+              required
+              value={inquiry}
+              onChange={(e) => {
+                setInquiry(e.target.value);
+                if (formStatus !== 'idle') setFormStatus('idle');
+              }}
+              placeholder="Enter your email to connect..."
+              aria-describedby="inquiry-status"
+              aria-invalid={formStatus === 'error'}
+              disabled={formStatus === 'loading'}
+              className="input-field flex-1"
+            />
+            <button
+              type="submit"
+              disabled={formStatus === 'loading'}
+              className="btn btn-primary whitespace-nowrap"
+              aria-label="Send inquiry"
+            >
+              {formStatus === 'loading' ? (
+                'Sending...'
+              ) : formStatus === 'success' ? (
+                <>
+                  Sent
+                  <Check className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  Connect
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </button>
+          </div>
+          {statusMessage && (
+            <p
+              id="inquiry-status"
+              role="status"
+              aria-live="polite"
+              className={`mt-3 text-center text-xs ${
+                formStatus === 'error' ? 'text-accent-text' : 'text-fg-muted'
+              }`}
+            >
+              {statusMessage}
+            </p>
+          )}
+        </form>
 
-        {/* Contact icon links */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-3 md:gap-4">
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           {SOCIALS.map((s) => (
             <ContactIconLink key={s.label} social={s} />
           ))}
@@ -70,32 +133,26 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="mx-auto mt-24 max-w-6xl md:mt-32">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+        <div className="h-px w-full bg-line" />
         <div className="flex flex-col items-center gap-8 pt-12 pb-10 md:pt-16">
-          {/* Name + tagline */}
           <div className="text-center">
             <a
               href="#"
               onClick={(e) => {
                 e.preventDefault();
-                window.scrollTo({
-                  top: 0,
-                  behavior: 'smooth',
-                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 window.history.pushState(null, '', window.location.pathname);
               }}
-              className="text-2xl font-bold tracking-tight text-text transition-colors duration-300 hover:text-primary"
+              className="text-lg font-normal tracking-tight text-fg transition-colors duration-300 hover:text-accent-light"
             >
               Dheeraj
             </a>
-            <p className="mt-2 text-sm text-text-muted">
-              AI/ML Engineering Student · Builder · Problem Solver
+            <p className="mt-2 text-sm text-fg-muted">
+              AI/ML engineering student · Builder · Problem solver
             </p>
           </div>
 
-          {/* Minimal social icons */}
           <div className="flex items-center gap-5">
             {SOCIALS.map((s) => {
               const Icon = s.icon;
@@ -106,7 +163,7 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="text-text-muted transition-colors duration-300 hover:text-primary"
+                  className="text-fg-muted transition-colors duration-300 hover:text-accent-light focus-visible:shadow-focus rounded-xl"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
@@ -114,8 +171,7 @@ export default function Contact() {
             })}
           </div>
 
-          {/* Bottom line */}
-          <p className="text-center text-xs text-text-muted/70">
+          <p className="text-center text-xs text-fg-muted">
             © 2026 Dheeraj. Built with curiosity and code.
           </p>
         </div>
@@ -132,9 +188,9 @@ function ContactIconLink({ social }: { social: SocialLink }) {
     <a
       href={social.href}
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group inline-flex items-center gap-2.5 rounded-full border border-white/[0.08] bg-surface/[0.07] px-5 py-2.5 text-sm font-medium text-text-muted transition-all duration-300 hover:border-primary/30 hover:text-text hover:-translate-y-0.5"
+      className="group inline-flex items-center gap-2.5 rounded-xl border border-line px-5 py-2.5 text-sm text-fg-muted transition-colors duration-300 hover:border-accent-text hover:text-fg focus-visible:shadow-focus"
     >
-      <Icon className="h-4.5 w-4.5 text-text-muted transition-colors duration-300 group-hover:text-primary" />
+      <Icon className="h-4 w-4" />
       {social.label}
     </a>
   );

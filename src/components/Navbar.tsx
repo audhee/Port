@@ -9,6 +9,14 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ] as const;
 
+function scrollToHash(href: string) {
+  const id = href.replace('#', '');
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.history.pushState(null, '', href);
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -70,40 +78,46 @@ export default function Navbar() {
       className={`nav-bar${glassActive ? ' nav-bar--glass' : ''}${mobileOpen ? ' nav-bar--open' : ''}`}
     >
       <nav className="mx-auto max-w-7xl px-6 lg:px-10" aria-label="Primary">
-        <div className="flex h-20 items-center justify-between md:h-24 lg:h-28">
+        <div className="flex h-20 items-center justify-between md:h-24">
+          <div className="flex min-w-0 items-center gap-4">
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.history.pushState(null, '', window.location.pathname);
+              }}
+              className="nav-logo nav-enter nav-enter--1"
+            >
+              Dheeraj
+            </a>
+            <span className="nav-enter nav-enter--2 hidden truncate text-xs text-fg-muted lg:block">
+              AI/ML engineering student
+            </span>
+          </div>
+
           <a
-            href="#"
+            href="#contact"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({
-                top: 0,
-                behavior: 'smooth',
-              });
-              window.history.pushState(null, '', window.location.pathname);
+              scrollToHash('#contact');
             }}
-            className="nav-logo nav-enter nav-enter--1 font-heading"
+            className="nav-enter nav-enter--3 hidden items-center gap-2 text-xs text-fg-muted xl:inline-flex"
           >
-            Dheeraj
+            <span className="kicker-dot" aria-hidden />
+            Open to internships and freelance work
           </a>
 
-          <ul className="hidden items-center gap-2 md:flex lg:gap-3">
+          <ul className="hidden items-center md:flex">
             {NAV_LINKS.map((link, i) => (
-              <li key={link.label} className={`nav-enter nav-enter--${i + 2}`}>
+              <li key={link.label} className={`nav-enter nav-enter--${i + 4}`}>
                 <a
                   href={link.href}
                   onClick={(e) => {
                     e.preventDefault();
-                    const targetId = link.href.slice(1);
-                    const targetElement = document.getElementById(targetId);
-                    if (targetElement) {
-                      targetElement.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                      });
-                      window.history.pushState(null, '', link.href);
-                    }
+                    scrollToHash(link.href);
                   }}
-                  className={`nav-link${activeHref === link.href ? ' nav-link--active' : ''} font-body`}
+                  className={`nav-link${activeHref === link.href ? ' nav-link--active' : ''}`}
                 >
                   {link.label}
                 </a>
@@ -111,24 +125,17 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="hidden md:block nav-enter nav-enter--7">
+          <div className="hidden lg:block nav-enter nav-enter--7">
             <a
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
-                const targetElement = document.getElementById('contact');
-                if (targetElement) {
-                  targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                  window.history.pushState(null, '', '#contact');
-                }
+                scrollToHash('#contact');
               }}
-              className="nav-cta font-body"
+              className="nav-cta"
             >
-              Let's Connect
-              <ArrowUpRight className="nav-cta__icon" strokeWidth={2.25} />
+              Let's talk
+              <ArrowUpRight className="nav-cta__icon" strokeWidth={2} />
             </a>
           </div>
 
@@ -160,17 +167,9 @@ export default function Navbar() {
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileOpen(false);
-                  const targetId = link.href.slice(1);
-                  const targetElement = document.getElementById(targetId);
-                  if (targetElement) {
-                    targetElement.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                    window.history.pushState(null, '', link.href);
-                  }
+                  scrollToHash(link.href);
                 }}
-                className={`nav-overlay__link${activeHref === link.href ? ' nav-overlay__link--active' : ''} font-body`}
+                className={`nav-overlay__link${activeHref === link.href ? ' nav-overlay__link--active' : ''}`}
                 tabIndex={mobileOpen ? 0 : -1}
               >
                 {link.label}
@@ -183,20 +182,13 @@ export default function Navbar() {
               onClick={(e) => {
                 e.preventDefault();
                 setMobileOpen(false);
-                const targetElement = document.getElementById('contact');
-                if (targetElement) {
-                  targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                  window.history.pushState(null, '', '#contact');
-                }
+                scrollToHash('#contact');
               }}
-              className="nav-cta nav-cta--block font-body"
+              className="nav-cta nav-cta--block"
               tabIndex={mobileOpen ? 0 : -1}
             >
-              Let's Connect
-              <ArrowUpRight className="nav-cta__icon" strokeWidth={2.25} />
+              Let's talk
+              <ArrowUpRight className="nav-cta__icon" strokeWidth={2} />
             </a>
           </li>
         </ul>

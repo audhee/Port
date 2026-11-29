@@ -64,7 +64,7 @@ export default function IntroOverlay() {
 
       {/* Name */}
       <div className={`intro-name${isExiting ? ' intro-name--exit' : ''}`}>
-        DHEERAJ A U
+        Dheeraj A U
       </div>
 
       {/* Scroll hint */}

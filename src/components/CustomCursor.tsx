@@ -133,23 +133,23 @@ export default function CustomCursor() {
         ref={ringElRef}
         className={`absolute top-0 left-0 flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 ease-out ${
           isCardHovered
-            ? 'scale-[1.7] border-primary bg-primary/20 shadow-[0_0_16px_rgba(180,197,186,0.3)]'
+            ? 'scale-[1.7] border-accent bg-accent/20'
             : isHovered
-            ? 'scale-[1.5] border-primary bg-primary/15'
+            ? 'scale-[1.5] border-accent bg-accent/15'
             : isMouseDown
-            ? 'scale-[0.85] border-primary/60 bg-primary/10'
-            : 'scale-100 border-primary/45 bg-primary/5'
+            ? 'scale-[0.85] border-accent/60 bg-accent/10'
+            : 'scale-100 border-accent/45 bg-accent/5'
         }`}
       >
         {isCardHovered && (
-          <ArrowUpRight className="h-3.5 w-3.5 text-text animate-pulse" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-fg animate-pulse" />
         )}
       </div>
 
       {/* Main Solid Core Dot */}
       <div
         ref={dotElRef}
-        className={`absolute top-0 left-0 h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(180,197,186,0.9)] transition-transform duration-100 ease-out ${
+        className={`absolute top-0 left-0 h-2 w-2 rounded-full bg-accent transition-transform duration-100 ease-out ${
           isMouseDown ? 'scale-[0.6]' : isHovered ? 'scale-[0.75]' : 'scale-100'
         }`}
       />
