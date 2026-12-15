@@ -1,17 +1,17 @@
 import type { Transition, Variants } from 'framer-motion';
 
-/** Dock ease from the design system */
-export const EASE_PREMIUM = [0.19, 1, 0.22, 1] as const;
+/** Swiss cinematic ease-out curve */
+export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.2,
-  margin: '0px 0px -40px 0px',
+  amount: 0.16,
+  margin: '0px 0px -48px 0px',
 } as const;
 
 export const transitionBase: Transition = {
-  duration: 0.65,
-  ease: EASE_PREMIUM,
+  duration: 0.6,
+  ease: EASE_EDITORIAL,
 };
 
 export const fadeUp: Variants = {
@@ -19,22 +19,16 @@ export const fadeUp: Variants = {
   visible: { opacity: 1, y: 0 },
 };
 
-export const fadeUpScale: Variants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
-  visible: { opacity: 1, y: 0, scale: 1 },
-};
-
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1 },
 };
 
-export const popIn: Variants = {
-  hidden: { opacity: 0, scale: 0.8 },
+export const lineReveal: Variants = {
+  hidden: { scaleX: 0 },
   visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { type: 'spring', stiffness: 380, damping: 18 },
+    scaleX: 1,
+    transition: { duration: 0.8, ease: EASE_EDITORIAL },
   },
 };
 
@@ -42,8 +36,8 @@ export const staggerContainer: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.08,
+      staggerChildren: 0.08,
+      delayChildren: 0.06,
     },
   },
 };
@@ -52,28 +46,8 @@ export const staggerFast: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.07,
-      delayChildren: 0.12,
+      staggerChildren: 0.045,
+      delayChildren: 0.04,
     },
-  },
-};
-
-export const staggerSkills: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.07,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-export const chipItem: Variants = {
-  hidden: { opacity: 0, y: 8, scale: 0.94 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.35, ease: EASE_PREMIUM },
   },
 };

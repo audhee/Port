@@ -1,251 +1,199 @@
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import type { LucideIcon } from 'lucide-react';
-import {
-  Trophy,
-  Star,
-  FlaskConical,
-  FileText,
-  ShieldCheck,
-  Code2,
-  Target,
-  ExternalLink,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useCountUp } from '@/hooks/useCountUp';
-import {
-  EASE_PREMIUM,
-  VIEWPORT_ONCE,
-  fadeUp,
-  fadeUpScale,
-  staggerContainer,
-  transitionBase,
-  staggerFast,
-} from '@/lib/motion';
+import { EASE_EDITORIAL, VIEWPORT_ONCE, fadeUp, staggerContainer, transitionBase } from '@/lib/motion';
 
-type AchievementCategory = 'Publication' | 'Patent' | 'Award' | 'Program' | 'Competition';
-
-type Achievement = {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  featured: boolean;
-  category: AchievementCategory;
-};
-
-const ACHIEVEMENTS: Achievement[] = [
+const TIMELINE_ITEMS = [
   {
-    title: '1st place — The Bug Hunt (C, Python, Java debugging)',
+    tag: 'INTERNSHIP · HASPRANA HEALTHCARE',
+    title: 'Software Engineering Intern — Project Arohan',
+    meta: 'Best Performing Intern · Retained with Paid Offer',
     description:
-      'Secured 1st place in The Bug Hunt, a competitive debugging challenge involving Python, Java, and C.',
-    icon: Trophy,
-    featured: false,
-    category: 'Competition',
+      'Engineered software systems and AI-powered emergency response workflows for Arohan, prioritizing low-latency alert dispatch, location sharing, and resilient mobile-to-API coordination.',
+    highlights: ['FastAPI & Python', 'Emergency Voice Workflows', 'Paid Retention Offer'],
   },
   {
-    title: 'Best performing intern',
+    tag: 'PATENT · COMPUTER VISION',
+    title: 'Patent Application Accepted — Real-Time AI-Based Surveillance System',
+    meta: 'SENTINEL AI Architecture',
     description:
-      'Recognized as the Best Performing Intern and retained with a paid internship offer based on performance.',
-    icon: Star,
-    featured: false,
-    category: 'Award',
+      'Designed loitering and unattended object detection using detector-tracker fusion and spatial dwell-time analysis for automated real-time monitoring.',
+    highlights: ['Detector-Tracker Fusion', 'Dwell-Time Analysis', 'OpenCV'],
   },
   {
-    title: 'Maker Space program',
+    tag: 'RESEARCH PUBLICATION',
+    title: '"Transforming Public Administration Through Smart Civic Engagement in the Digital Age"',
+    meta: 'Published Paper',
     description:
-      'Selected for an institution-backed R&D program supporting innovation, ideation, and project development.',
-    icon: FlaskConical,
-    featured: false,
-    category: 'Program',
+      'Authored and published research examining intelligent civic workflows and technology-enabled public administration systems.',
+    highlights: ['Applied Systems Research', 'Civic Engagement'],
   },
   {
-    title: 'Research publication',
+    tag: 'COMPETITION · 1ST PLACE',
+    title: '1st Place — The Bug Hunt',
+    meta: 'Multi-Language Debugging Challenge',
     description:
-      'Published the research paper "Transforming Public Administration Through Smart Civic Engagement in the Digital Age."',
-    icon: FileText,
-    featured: true,
-    category: 'Publication',
+      'Secured first place diagnosing and resolving algorithmic and runtime defects across C, Python, and Java under competitive time pressure.',
+    highlights: ['C', 'Python', 'Java'],
   },
   {
-    title: 'Patent application accepted — real-time AI-based surveillance system',
+    tag: 'R&D PROGRAM',
+    title: 'Maker Space Innovation Program',
+    meta: 'Institutional R&D Selection',
     description:
-      'Loitering and unattended object detection using detector-tracker fusion and dwell-time analysis.',
-    icon: ShieldCheck,
-    featured: true,
-    category: 'Patent',
+      'Selected for an institution-backed R&D cohort supporting rapid prototyping, hardware-software ideation, and applied engineering builds.',
+    highlights: ['R&D Prototyping', 'Applied Engineering'],
   },
-];
+] as const;
 
-type CodingProfile = {
-  platform: string;
-  description: string;
-  icon: LucideIcon;
-  link: string;
-  prefix: string;
-  value: number;
-  suffix: string;
-};
-
-const CODING_PROFILES: CodingProfile[] = [
+const CODING_STATS = [
   {
     platform: 'GeeksforGeeks',
-    prefix: 'Institute rank #',
+    prefix: '#',
     value: 101,
     suffix: '',
-    description: 'Ranked #101 among students across the institute.',
-    icon: Code2,
+    caption: 'Institute Rank across DSATM',
     link: 'https://www.geeksforgeeks.org',
   },
   {
     platform: 'LeetCode',
     prefix: '',
     value: 200,
-    suffix: '+ problems solved',
-    description: 'Solved 200+ problems across data structures and algorithms.',
-    icon: Target,
+    suffix: '+',
+    caption: 'Data Structures & Algorithms Solved',
     link: 'https://leetcode.com',
   },
-];
+] as const;
 
 export default function Achievements() {
   const reduceMotion = useReducedMotion();
-  const featured = ACHIEVEMENTS.filter((a) => a.featured);
-  const standard = ACHIEVEMENTS.filter((a) => !a.featured);
 
   return (
-    <section id="achievements" className="relative bg-canvas px-6 py-16 md:px-10 md:py-20">
-      <div className="mx-auto max-w-6xl">
-        <motion.div
-          className="mb-8 md:mb-10"
-          initial={reduceMotion ? false : 'hidden'}
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          variants={staggerContainer}
-        >
-          <motion.span className="kicker" variants={fadeUp} transition={transitionBase}>
-            <span className="kicker-dot" />
-            Proof of work
-          </motion.span>
-          <motion.h2
-            className="mt-4 font-light text-xl tracking-tight text-fg md:text-display"
-            variants={fadeUp}
-            transition={transitionBase}
-          >
-            Achievements
-          </motion.h2>
-        </motion.div>
-
-        <motion.div
-          className="grid grid-cols-1 gap-4 md:grid-cols-6 md:gap-5"
-          initial={reduceMotion ? false : 'hidden'}
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          variants={staggerFast}
-        >
-          {featured.map((a) => (
-            <AchievementCard key={a.title} achievement={a} featured />
-          ))}
-          {standard.map((a) => (
-            <AchievementCard key={a.title} achievement={a} />
-          ))}
-        </motion.div>
-
-        <div className="mt-12 md:mt-16">
-          <motion.h3
-            className="font-light text-lg tracking-tight text-fg md:text-xl"
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={transitionBase}
-          >
-            Coding profiles
-          </motion.h3>
+    <section
+      id="experience"
+      className="border-t border-line bg-canvas px-6 py-24 md:py-32 lg:px-10"
+    >
+      <div className="mx-auto max-w-7xl">
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
+          {/* Left Sticky Column: Narrative Anchor + Typographic Stats */}
           <motion.div
-            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
             initial={reduceMotion ? false : 'hidden'}
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            variants={staggerFast}
+            variants={staggerContainer}
+            className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start"
           >
-            {CODING_PROFILES.map((p) => (
-              <CodingProfileCard key={p.platform} profile={p} />
-            ))}
+            <motion.span variants={fadeUp} transition={transitionBase} className="editorial-kicker">
+              03 // Experience &amp; Milestones
+            </motion.span>
+            <motion.h2
+              variants={fadeUp}
+              transition={transitionBase}
+              className="mt-4 font-heading text-3xl font-bold tracking-tight-heading text-fg sm:text-5xl"
+            >
+              Proven in production, research, and competition.
+            </motion.h2>
+            <motion.p
+              variants={fadeUp}
+              transition={transitionBase}
+              className="mt-5 max-w-md text-sm leading-relaxed text-fg-muted sm:text-base"
+            >
+              From retained software engineering internship delivery on Project Arohan to
+              patent-accepted surveillance research and algorithmic problem solving.
+            </motion.p>
+
+            {/* Pure Typographic Coding Stats (No card wrappers) */}
+            <div className="mt-12 grid grid-cols-2 gap-8 border-t border-line pt-8">
+              {CODING_STATS.map((stat) => (
+                <TypographicStat key={stat.platform} stat={stat} />
+              ))}
+            </div>
           </motion.div>
+
+          {/* Right Column: Vertical Chronological Timeline Spine */}
+          <div className="lg:col-span-7">
+            <ol className="relative space-y-12 border-l border-line pl-7 sm:pl-10">
+              {TIMELINE_ITEMS.map((item, idx) => (
+                <motion.li
+                  key={item.title}
+                  initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{ duration: 0.55, delay: idx * 0.05, ease: EASE_EDITORIAL }}
+                  className="relative"
+                >
+                  {/* Timeline Node */}
+                  <span
+                    className={`absolute -left-[34px] top-1.5 h-3 w-3 rounded-full border border-canvas sm:-left-[46px] ${
+                      idx === 0
+                        ? 'bg-accent shadow-[0_0_14px_rgba(180,197,186,0.75)]'
+                        : 'bg-elevated ring-1 ring-accent/60'
+                    }`}
+                    aria-hidden="true"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] tracking-[0.14em] text-accent">
+                      {item.tag}
+                    </span>
+                    <span className="font-mono text-[11px] text-fg-muted">
+                      {item.meta}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 font-heading text-xl font-bold tracking-tight text-fg sm:text-2xl">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+                    {item.description}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {item.highlights.map((h) => (
+                      <span key={h} className="editorial-chip">
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function AchievementCard({
-  achievement,
-  featured = false,
-}: {
-  achievement: Achievement;
-  featured?: boolean;
-}) {
-  const Icon = achievement.icon;
-
-  return (
-    <motion.article
-      variants={fadeUpScale}
-      transition={{ duration: 0.65, ease: EASE_PREMIUM }}
-      className={`card group relative flex flex-col p-6 md:p-7 ${
-        featured ? 'col-span-1 md:col-span-3' : 'col-span-1 md:col-span-2'
-      }`}
-    >
-      <div className="relative">
-        <span className="mb-3 inline-block text-xs text-accent-text">{achievement.category}</span>
-
-        <div className="flex h-12 w-12 items-center justify-center rounded-md border border-line text-accent-light">
-          <Icon className="h-6 w-6" />
-        </div>
-
-        <h3 className={`mt-5 font-normal tracking-tight text-fg ${featured ? 'text-lg' : 'text-base'}`}>
-          {achievement.title}
-        </h3>
-
-        <p className="mt-2.5 text-sm text-fg-muted">{achievement.description}</p>
-      </div>
-    </motion.article>
-  );
-}
-
-function CodingProfileCard({ profile }: { profile: CodingProfile }) {
-  const Icon = profile.icon;
+function TypographicStat({ stat }: { stat: (typeof CODING_STATS)[number] }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const count = useCountUp({
-    end: profile.value,
+    end: stat.value,
     enabled: inView,
-    duration: 1.35,
+    duration: 1.25,
   });
 
   return (
-    <motion.a
+    <a
       ref={ref}
-      href={profile.link}
+      href={stat.link}
       target="_blank"
       rel="noopener noreferrer"
-      variants={fadeUpScale}
-      transition={{ duration: 0.65, ease: EASE_PREMIUM }}
-      className="card group relative flex items-center gap-5 p-6 focus-visible:shadow-focus md:p-7"
+      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line text-accent-light">
-        <Icon className="h-6 w-6" />
+      <div className="flex items-center gap-1.5 font-mono text-xs text-fg-muted group-hover:text-accent">
+        <span>{stat.platform}</span>
+        <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
-
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <h4 className="text-lg font-normal tracking-tight text-fg">{profile.platform}</h4>
-          <ExternalLink className="h-4 w-4 text-fg-muted transition-colors duration-300 group-hover:text-accent-light" />
-        </div>
-        <p className="mt-1 text-base text-accent-text tabular-nums">
-          {profile.prefix}
-          {count}
-          {profile.suffix}
-        </p>
-        <p className="mt-1.5 text-sm text-fg-muted">{profile.description}</p>
-      </div>
-    </motion.a>
+      <p className="mt-1 font-heading text-4xl font-bold tracking-tight text-fg tabular-nums sm:text-5xl">
+        {stat.prefix}
+        {count}
+        <span className="text-accent">{stat.suffix}</span>
+      </p>
+      <p className="mt-1 text-xs text-fg-muted">{stat.caption}</p>
+    </a>
   );
 }

@@ -1,197 +1,146 @@
-import { useState } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { Github, Linkedin, Instagram, Mail, ArrowRight, Check } from 'lucide-react';
-
-type SocialLink = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-const SOCIALS: SocialLink[] = [
-  { label: 'GitHub', href: 'https://github.com/audhee', icon: Github },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/dheeraj-a-u-05bbba334/',
-    icon: Linkedin,
-  },
-  { label: 'Instagram', href: 'https://instagram.com/dheeraj_a_u/', icon: Instagram },
-];
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Download, Github, Instagram, Linkedin, Mail } from 'lucide-react';
+import { VIEWPORT_ONCE, fadeUp, staggerContainer, transitionBase } from '@/lib/motion';
 
 const EMAIL = 'audheeraj875@gmail.com';
 
-export default function Contact() {
-  const [inquiry, setInquiry] = useState('');
-  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [statusMessage, setStatusMessage] = useState('');
+const CHANNELS = [
+  {
+    label: 'GitHub',
+    handle: '@audhee',
+    href: 'https://github.com/audhee',
+    icon: Github,
+  },
+  {
+    label: 'LinkedIn',
+    handle: 'dheeraj-a-u',
+    href: 'https://www.linkedin.com/in/dheeraj-a-u-05bbba334/',
+    icon: Linkedin,
+  },
+  {
+    label: 'Instagram',
+    handle: '@dheeraj_a_u',
+    href: 'https://instagram.com/dheeraj_a_u/',
+    icon: Instagram,
+  },
+] as const;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = inquiry.trim();
-    if (!trimmed || !trimmed.includes('@')) {
-      setFormStatus('error');
-      setStatusMessage('Please enter a valid email address.');
-      return;
-    }
-
-    setFormStatus('loading');
-    setTimeout(() => {
-      setFormStatus('success');
-      setStatusMessage("Message sent. I will get back to you shortly.");
-      setInquiry('');
-    }, 600);
-  };
-
-  return (
-    <section id="contact" className="relative bg-canvas px-6 pt-24 pb-16 md:px-10 md:pt-32">
-      <div className="mx-auto max-w-6xl">
-        <div className="h-px w-full bg-line" />
-      </div>
-
-      <div className="mx-auto max-w-4xl pt-20 md:pt-28">
-        <div className="text-center">
-          <span className="kicker">
-            <span className="kicker-dot" />
-            Contact
-          </span>
-          <h2 className="mt-5 font-light text-xl tracking-tight text-fg text-balance md:text-display">
-            Let's build something useful.
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-fg-muted text-balance">
-            Have an idea, project, or workflow that could be improved with software or AI? I'd love
-            to hear about it.
-          </p>
-        </div>
-
-        {/* Interactive input field (Inputs: 1 detected) */}
-        <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-md">
-          <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label htmlFor="inquiry-input" className="sr-only">
-              Your email address
-            </label>
-            <input
-              id="inquiry-input"
-              type="email"
-              required
-              value={inquiry}
-              onChange={(e) => {
-                setInquiry(e.target.value);
-                if (formStatus !== 'idle') setFormStatus('idle');
-              }}
-              placeholder="Enter your email to connect..."
-              aria-describedby="inquiry-status"
-              aria-invalid={formStatus === 'error'}
-              disabled={formStatus === 'loading'}
-              className="input-field flex-1"
-            />
-            <button
-              type="submit"
-              disabled={formStatus === 'loading'}
-              className="btn btn-primary whitespace-nowrap"
-              aria-label="Send inquiry"
-            >
-              {formStatus === 'loading' ? (
-                'Sending...'
-              ) : formStatus === 'success' ? (
-                <>
-                  Sent
-                  <Check className="h-4 w-4" />
-                </>
-              ) : (
-                <>
-                  Connect
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </button>
-          </div>
-          {statusMessage && (
-            <p
-              id="inquiry-status"
-              role="status"
-              aria-live="polite"
-              className={`mt-3 text-center text-xs ${
-                formStatus === 'error' ? 'text-accent-text' : 'text-fg-muted'
-              }`}
-            >
-              {statusMessage}
-            </p>
-          )}
-        </form>
-
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
-          {SOCIALS.map((s) => (
-            <ContactIconLink key={s.label} social={s} />
-          ))}
-          <ContactIconLink
-            social={{
-              label: 'Email',
-              href: `mailto:${EMAIL}`,
-              icon: Mail,
-            }}
-          />
-        </div>
-      </div>
-
-      <footer className="mx-auto mt-24 max-w-6xl md:mt-32">
-        <div className="h-px w-full bg-line" />
-        <div className="flex flex-col items-center gap-8 pt-12 pb-10 md:pt-16">
-          <div className="text-center">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                window.history.pushState(null, '', window.location.pathname);
-              }}
-              className="text-lg font-normal tracking-tight text-fg transition-colors duration-300 hover:text-accent-light"
-            >
-              Dheeraj
-            </a>
-            <p className="mt-2 text-sm text-fg-muted">
-              AI/ML engineering student · Builder · Problem solver
-            </p>
-          </div>
-
-          <div className="flex items-center gap-5">
-            {SOCIALS.map((s) => {
-              const Icon = s.icon;
-              return (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="text-fg-muted transition-colors duration-300 hover:text-accent-light focus-visible:shadow-focus rounded-xl"
-                >
-                  <Icon className="h-5 w-5" />
-                </a>
-              );
-            })}
-          </div>
-
-          <p className="text-center text-xs text-fg-muted">
-            © 2026 Dheeraj. Built with curiosity and code.
-          </p>
-        </div>
-      </footer>
-    </section>
-  );
-}
-
-function ContactIconLink({ social }: { social: SocialLink }) {
-  const Icon = social.icon;
-  const isExternal = !social.href.startsWith('mailto:');
+export default function Contact({ onOpenResume }: { onOpenResume: () => void }) {
+  const reduceMotion = useReducedMotion();
 
   return (
-    <a
-      href={social.href}
-      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group inline-flex items-center gap-2.5 rounded-xl border border-line px-5 py-2.5 text-sm text-fg-muted transition-colors duration-300 hover:border-accent-text hover:text-fg focus-visible:shadow-focus"
+    <section
+      id="contact"
+      className="relative overflow-hidden border-t border-line bg-gradient-to-b from-surface/70 to-canvas px-6 pt-24 pb-12 md:pt-32 lg:px-10"
     >
-      <Icon className="h-4 w-4" />
-      {social.label}
-    </a>
+      {/* Subtle bottom studio glow */}
+      <div
+        className="pointer-events-none absolute right-1/4 top-0 h-80 w-80 rounded-full bg-accent/10 blur-[120px]"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
+          variants={staggerContainer}
+        >
+          <motion.span variants={fadeUp} transition={transitionBase} className="editorial-kicker">
+            06 // Initiate Conversation
+          </motion.span>
+
+          <motion.h2
+            variants={fadeUp}
+            transition={transitionBase}
+            className="mt-5 max-w-4xl font-heading text-4xl font-bold leading-[1.03] tracking-tight-display text-fg sm:text-5xl md:text-6xl text-balance"
+          >
+            Let&apos;s engineer what comes next.
+          </motion.h2>
+
+          <motion.p
+            variants={fadeUp}
+            transition={transitionBase}
+            className="mt-6 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg"
+          >
+            Open to AI engineering internships, full-stack software roles, and ambitious
+            collaborations.
+          </motion.p>
+
+          {/* Oversized Direct Email Link */}
+          <motion.div variants={fadeUp} transition={transitionBase} className="mt-10">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group inline-flex flex-wrap items-center gap-3 font-heading text-xl font-semibold text-accent underline decoration-line decoration-1 underline-offset-8 transition-colors hover:text-fg hover:decoration-accent sm:text-3xl"
+            >
+              <Mail className="h-6 w-6 shrink-0" aria-hidden="true" />
+              <span className="break-all">{EMAIL}</span>
+              <ArrowUpRight
+                className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </motion.div>
+
+          {/* Horizontal Socials + Resume Strip */}
+          <motion.div
+            variants={fadeUp}
+            transition={transitionBase}
+            className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-10"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              {CHANNELS.map((c) => {
+                const Icon = c.icon;
+                return (
+                  <a
+                    key={c.label}
+                    href={c.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="studio-btn-ghost !px-4 !py-2.5 !text-xs"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>{c.label}</span>
+                    <span className="font-mono text-fg-muted">{c.handle}</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="studio-btn-primary"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download Resume
+            </button>
+          </motion.div>
+        </motion.div>
+
+        {/* Footer */}
+        <footer className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-line/80 pt-8 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface font-heading text-[10px] font-semibold text-accent">
+              DAU
+            </span>
+            <p className="font-mono text-xs text-fg-muted">
+              © {new Date().getFullYear()} Dheeraj A U · AI Engineer &amp; Software Developer
+            </p>
+          </div>
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.history.pushState(null, '', window.location.pathname);
+            }}
+            className="font-mono text-xs uppercase tracking-wider text-fg-muted transition-colors hover:text-accent"
+          >
+            Back to top ↑
+          </a>
+        </footer>
+      </div>
+    </section>
   );
 }

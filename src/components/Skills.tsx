@@ -1,151 +1,144 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import type { LucideIcon } from 'lucide-react';
-import {
-  Settings2,
-  Server,
-  Bot,
-  Brain,
-  Layout,
-  Wrench,
-} from 'lucide-react';
-import {
-  EASE_PREMIUM,
-  VIEWPORT_ONCE,
-  fadeUp,
-  fadeUpScale,
-  staggerContainer,
-  transitionBase,
-} from '@/lib/motion';
+import { EASE_EDITORIAL, VIEWPORT_ONCE, fadeUp, staggerContainer, transitionBase } from '@/lib/motion';
 
-type SkillCategory = {
-  index: string;
-  title: string;
-  icon: LucideIcon;
-  description: string;
-  skills: string[];
-};
-
-const CATEGORIES: SkillCategory[] = [
+const CAPABILITIES = [
   {
     index: '01',
-    title: 'Software engineering',
-    icon: Settings2,
-    description: 'Core programming fundamentals and engineering practices.',
-    skills: ['Java', 'Python', 'Data structures & algorithms', 'OOP', 'Git', 'GitHub', 'Docker'],
+    title: 'Languages',
+    summary: 'Core systems, backend, and web languages',
+    items: ['Python', 'Java', 'TypeScript', 'JavaScript', 'SQL', 'HTML', 'CSS'],
   },
   {
     index: '02',
-    title: 'Backend development',
-    icon: Server,
-    description: 'Building REST APIs and backend services with Java and Python.',
-    skills: ['Spring Boot', 'FastAPI', 'REST APIs', 'JPA / Hibernate', 'SQL', 'MySQL', 'PostgreSQL', 'API integration', 'JWT authentication'],
+    title: 'AI / ML & Agentic AI',
+    summary: 'Computer vision, LLM pipelines, and autonomous tooling',
+    items: [
+      'Machine Learning',
+      'Deep Learning',
+      'Computer Vision',
+      'OpenCV',
+      'Scikit-learn',
+      'NumPy',
+      'Pandas',
+      'LLMs',
+      'RAG',
+      'AI Agents',
+      'Agentic AI',
+      'Prompt Engineering',
+      'Google Gemini',
+      'Groq AI',
+    ],
   },
   {
     index: '03',
-    title: 'AI / ML',
-    icon: Bot,
-    description: 'Machine learning, deep learning, and computer vision applications.',
-    skills: ['Machine learning', 'Deep learning', 'Computer vision', 'OpenCV', 'Scikit-learn', 'NumPy', 'Pandas'],
+    title: 'Backend Engineering',
+    summary: 'High-integrity APIs, queues, and relational persistence',
+    items: [
+      'Spring Boot',
+      'FastAPI',
+      'REST APIs',
+      'JPA / Hibernate',
+      'PostgreSQL',
+      'MySQL',
+      'Redis',
+      'Celery',
+      'JWT Authentication',
+    ],
   },
   {
     index: '04',
-    title: 'GenAI / automation',
-    icon: Brain,
-    description: 'Large language models, RAG systems, and AI automation workflows.',
-    skills: ['LLMs', 'RAG', 'AI agents', 'Agentic AI', 'AI automation', 'Prompt engineering'],
+    title: 'Frontend Engineering',
+    summary: 'Responsive interactive web and mobile interfaces',
+    items: ['React', 'React Native', 'Tailwind CSS', 'Framer Motion', 'Accessibility'],
   },
   {
     index: '05',
-    title: 'Frontend development',
-    icon: Layout,
-    description: 'Modern web applications with React and core web technologies.',
-    skills: ['React', 'JavaScript', 'HTML', 'CSS'],
+    title: 'Infrastructure & Tools',
+    summary: 'Containerization, version control, and service integration',
+    items: ['Docker', 'Git', 'GitHub', 'Postman', 'Linux', 'VS Code', 'Twilio'],
   },
-  {
-    index: '06',
-    title: 'Tools & deployment',
-    icon: Wrench,
-    description: 'Development tools, version control, and deployment infrastructure.',
-    skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Linux', 'VS Code'],
-  },
-];
+] as const;
 
 export default function Skills() {
   const reduceMotion = useReducedMotion();
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   return (
-    <section id="skills" className="relative overflow-hidden bg-canvas px-6 py-24 md:px-10 md:py-32">
-      <div className="relative z-10 mx-auto max-w-[1280px]">
+    <section
+      id="skills"
+      className="border-t border-line bg-surface/35 px-6 py-24 md:py-32 lg:px-10"
+    >
+      <div className="mx-auto max-w-7xl">
         <motion.div
-          className="mb-16 md:mb-20"
           initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
           variants={staggerContainer}
+          className="mb-14 flex flex-col justify-between gap-6 border-b border-line pb-8 md:flex-row md:items-end"
         >
-          <motion.span className="kicker" variants={fadeUp} transition={transitionBase}>
-            <span className="kicker-dot" />
-            Usually on the same product
-          </motion.span>
-          <motion.h2
-            className="mt-4 max-w-3xl font-light text-xl tracking-tight text-fg md:text-display"
-            variants={fadeUp}
-            transition={transitionBase}
-          >
-            From the first model to the last API call.
-          </motion.h2>
+          <div>
+            <motion.span variants={fadeUp} transition={transitionBase} className="editorial-kicker">
+              04 // Technical Capabilities
+            </motion.span>
+            <motion.h2
+              variants={fadeUp}
+              transition={transitionBase}
+              className="mt-4 font-heading text-3xl font-bold tracking-tight-heading text-fg sm:text-5xl"
+            >
+              Engineering Matrix
+            </motion.h2>
+          </div>
           <motion.p
-            className="mt-4 max-w-2xl text-base text-fg-muted"
             variants={fadeUp}
             transition={transitionBase}
+            className="max-w-md text-sm text-fg-muted"
           >
-            Tools and technologies I use to build intelligent, production-ready systems.
+            Full-spectrum stack across vision models, agent orchestration, Java/Python
+            backends, and responsive frontends.
           </motion.p>
         </motion.div>
 
-        <motion.div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
-          initial={reduceMotion ? false : 'hidden'}
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          variants={staggerContainer}
+        {/* Interactive Full-Width Capability Bands */}
+        <div
+          onMouseLeave={() => setHoveredIdx(null)}
+          className="divide-y divide-line border-b border-line"
         >
-          {CATEGORIES.map((category) => (
-            <SkillCard key={category.title} category={category} />
-          ))}
-        </motion.div>
+          {CAPABILITIES.map((band, idx) => {
+            const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
+            return (
+              <motion.div
+                key={band.index}
+                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.45, delay: idx * 0.04, ease: EASE_EDITORIAL }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                className={`grid grid-cols-1 gap-6 py-8 transition-all duration-300 lg:grid-cols-12 lg:items-center lg:px-4 ${hoveredIdx === idx ? 'bg-elevated/60' : ''
+                  } ${isDimmed ? 'opacity-45' : 'opacity-100'}`}
+              >
+                <div className="flex items-baseline gap-4 lg:col-span-4">
+                  <span className="font-mono text-xs text-accent">{band.index}</span>
+                  <div>
+                    <h3 className="font-heading text-2xl font-bold tracking-tight text-fg">
+                      {band.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-fg-muted">{band.summary}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 lg:col-span-8 lg:justify-end">
+                  {band.items.map((item) => (
+                    <span key={item} className="editorial-chip">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
-  );
-}
-
-function SkillCard({ category }: { category: SkillCategory }) {
-  const Icon = category.icon;
-
-  return (
-    <motion.article
-      variants={fadeUpScale}
-      transition={{ duration: 0.5, ease: EASE_PREMIUM }}
-      className="card group relative flex flex-col p-6"
-    >
-      <div className="mb-5 flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-line text-accent-light">
-          <Icon className="h-5 w-5" strokeWidth={1.5} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-fg-muted">{category.index}</p>
-          <h3 className="mt-1 text-lg font-normal tracking-tight text-fg">{category.title}</h3>
-          <p className="mt-2 text-sm text-fg-muted">{category.description}</p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {category.skills.map((skill) => (
-          <span key={skill} className="chip">
-            {skill}
-          </span>
-        ))}
-      </div>
-    </motion.article>
   );
 }

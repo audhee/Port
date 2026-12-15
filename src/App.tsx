@@ -1,34 +1,32 @@
+import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import SelectedWork from '@/components/SelectedWork';
-import Achievements from '@/components/Achievements';
 import About from '@/components/About';
+import Achievements from '@/components/Achievements';
 import Skills from '@/components/Skills';
 import GitHubActivity from '@/components/GitHubActivity';
 import Contact from '@/components/Contact';
-import IntroOverlay from '@/components/IntroOverlay';
 import CustomCursor from '@/components/CustomCursor';
-import Dock from '@/components/Dock';
-
-// Scroll restoration is handled in main.tsx before React mounts.
+import ResumeModal from '@/components/ResumeModal';
 
 function App() {
+  const [resumeOpen, setResumeOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-canvas text-fg">
-      <div className="page-grain" aria-hidden="true" />
       <CustomCursor />
-      <IntroOverlay />
-      <Navbar />
-      <main>
-        <Hero />
+      <Navbar onOpenResume={() => setResumeOpen(true)} />
+      <main className="overflow-x-clip">
+        <Hero onOpenResume={() => setResumeOpen(true)} />
         <SelectedWork />
-        <Achievements />
         <About />
+        <Achievements />
         <Skills />
         <GitHubActivity />
-        <Contact />
+        <Contact onOpenResume={() => setResumeOpen(true)} />
       </main>
-      <Dock />
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </div>
   );
 }

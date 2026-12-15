@@ -1,158 +1,118 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 
+/**
+ * Studio desktop custom cursor + subtle radial spotlight.
+ * Automatically disabled on touch devices or when reduced motion is preferred.
+ */
 export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isCardHovered, setIsCardHovered] = useState(false);
-  const [isMouseDown, setIsMouseDown] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [hoverLabel, setHoverLabel] = useState<string | null>(null);
+  const [isInteractive, setIsInteractive] = useState(false);
 
-  // Position refs for frame loop without React state re-renders on every pixel move
-  const mouseRef   = useRef({ x: -100, y: -100 });
-  const ringRef    = useRef({ x: -100, y: -100 });
-  const isVisRef   = useRef(false); // mirror of isVisible as a ref to avoid effect re-runs
-
-  const dotElRef  = useRef<HTMLDivElement>(null);
-  const ringElRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  const target = useRef({ x: -300, y: -300 });
+  const ringPos = useRef({ x: -300, y: -300 });
+  const spotPos = useRef({ x: -300, y: -300 });
+  const isVisRef = useRef(false);
 
   useEffect(() => {
-    // Only enable on devices with hover capability & fine pointer (desktops)
-    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!mediaQuery.matches) return;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!fine.matches || reduced.matches) return;
 
     setEnabled(true);
+    let rafId = 0;
 
-    let lastHovered = false;
-    let lastCardHovered = false;
-    let lastTarget: EventTarget | null = null;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current.x = e.clientX;
-      mouseRef.current.y = e.clientY;
-
+    const onMove = (e: MouseEvent) => {
+      target.current.x = e.clientX;
+      target.current.y = e.clientY;
       if (!isVisRef.current) {
         isVisRef.current = true;
-        setIsVisible(true);
+        ringPos.current = { x: e.clientX, y: e.clientY };
+        spotPos.current = { x: e.clientX, y: e.clientY };
+        setVisible(true);
       }
 
-      // Check hover only if target element changed
-      if (e.target !== lastTarget) {
-        lastTarget = e.target;
-        const target = e.target as HTMLElement | null;
-        if (target) {
-          const isClickable = !!target.closest(
-            'a, button, input, textarea, select, [role="button"], label, .group'
-          );
-          const isCard = !!target.closest('article, [data-cursor="card"]');
+      const el = e.target as HTMLElement | null;
+      const cursorTarget = el?.closest<HTMLElement>('[data-cursor]');
+      const interactive = !!el?.closest('a, button, [role="button"]');
+      setHoverLabel(cursorTarget?.dataset.cursor || null);
+      setIsInteractive(interactive);
+    };
 
-          if (isClickable !== lastHovered) {
-            lastHovered = isClickable;
-            setIsHovered(isClickable);
-          }
-          if (isCard !== lastCardHovered) {
-            lastCardHovered = isCard;
-            setIsCardHovered(isCard);
-          }
-        }
+    const onLeave = () => {
+      isVisRef.current = false;
+      setVisible(false);
+    };
+
+    const tick = () => {
+      rafId = requestAnimationFrame(tick);
+      ringPos.current.x += (target.current.x - ringPos.current.x) * 0.2;
+      ringPos.current.y += (target.current.y - ringPos.current.y) * 0.2;
+      spotPos.current.x += (target.current.x - spotPos.current.x) * 0.1;
+      spotPos.current.y += (target.current.y - spotPos.current.y) * 0.1;
+
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0)`;
+      }
+      if (spotlightRef.current) {
+        spotlightRef.current.style.transform = `translate3d(${spotPos.current.x - 280}px, ${spotPos.current.y - 280}px, 0)`;
       }
     };
 
-    const handleMouseDown  = () => setIsMouseDown(true);
-    const handleMouseUp    = () => setIsMouseDown(false);
-    const handleMouseLeave = () => { isVisRef.current = false; setIsVisible(false); };
-    const handleMouseEnter = () => { isVisRef.current = true;  setIsVisible(true); };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+    rafId = requestAnimationFrame(tick);
 
-    window.addEventListener('mousemove',  handleMouseMove,  { passive: true });
-    window.addEventListener('mousedown',  handleMouseDown);
-    window.addEventListener('mouseup',    handleMouseUp);
-    document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
-
-    // ── Animation Loop for Smooth Spring Trailing ──────────────────────────
-    let animFrameId: number;
-    let lastDotX = -999;
-    let lastDotY = -999;
-    let lastRingX = -999;
-    let lastRingY = -999;
-
-    const render = () => {
-      animFrameId = requestAnimationFrame(render);
-
-      const dx = mouseRef.current.x - ringRef.current.x;
-      const dy = mouseRef.current.y - ringRef.current.y;
-
-      ringRef.current.x += dx * 0.16;
-      ringRef.current.y += dy * 0.16;
-
-      const mx = mouseRef.current.x;
-      const my = mouseRef.current.y;
-
-      if (mx !== lastDotX || my !== lastDotY) {
-        lastDotX = mx;
-        lastDotY = my;
-        if (dotElRef.current) {
-          dotElRef.current.style.transform = `translate3d(${mx - 4}px, ${my - 4}px, 0)`;
-        }
-      }
-
-      const rx = Math.round(ringRef.current.x * 10) / 10;
-      const ry = Math.round(ringRef.current.y * 10) / 10;
-      if (rx !== lastRingX || ry !== lastRingY) {
-        lastRingX = rx;
-        lastRingY = ry;
-        if (ringElRef.current) {
-          ringElRef.current.style.transform = `translate3d(${rx - 18}px, ${ry - 18}px, 0)`;
-        }
-      }
-    };
-
-    animFrameId = requestAnimationFrame(render);
-
-    // Single cleanup — no deps means this runs once and never re-registers
     return () => {
-      cancelAnimationFrame(animFrameId);
-      window.removeEventListener('mousemove',  handleMouseMove);
-      window.removeEventListener('mousedown',  handleMouseDown);
-      window.removeEventListener('mouseup',    handleMouseUp);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
     };
-  }, []); // ← empty deps: registers once, never leaks
+  }, []);
 
   if (!enabled) return null;
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-[999999] overflow-hidden transition-opacity duration-300 ${
-        isVisible ? 'opacity-100' : 'opacity-0'
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-0 z-50 overflow-hidden transition-opacity duration-300 ${
+        visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Outer Spring Trailing Ring */}
+      {/* Atmospheric Spotlight */}
       <div
-        ref={ringElRef}
-        className={`absolute top-0 left-0 flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 ease-out ${
-          isCardHovered
-            ? 'scale-[1.7] border-accent bg-accent/20'
-            : isHovered
-            ? 'scale-[1.5] border-accent bg-accent/15'
-            : isMouseDown
-            ? 'scale-[0.85] border-accent/60 bg-accent/10'
-            : 'scale-100 border-accent/45 bg-accent/5'
-        }`}
-      >
-        {isCardHovered && (
-          <ArrowUpRight className="h-3.5 w-3.5 text-fg animate-pulse" />
-        )}
-      </div>
-
-      {/* Main Solid Core Dot */}
-      <div
-        ref={dotElRef}
-        className={`absolute top-0 left-0 h-2 w-2 rounded-full bg-accent transition-transform duration-100 ease-out ${
-          isMouseDown ? 'scale-[0.6]' : isHovered ? 'scale-[0.75]' : 'scale-100'
-        }`}
+        ref={spotlightRef}
+        className="h-[560px] w-[560px] rounded-full will-change-transform"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(180, 197, 186, 0.06) 0%, rgba(137, 156, 145, 0.02) 40%, transparent 70%)',
+        }}
       />
+
+      {/* Precision Trailing Studio Ring */}
+      <div
+        ref={ringRef}
+        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+      >
+        <div
+          className={`flex items-center justify-center rounded-full border transition-all duration-200 ease-editorial ${
+            hoverLabel
+              ? 'h-16 w-16 border-accent bg-accent text-canvas shadow-lg'
+              : isInteractive
+              ? 'h-10 w-10 border-accent/80 bg-accent/10'
+              : 'h-7 w-7 border-accent/40 bg-transparent'
+          }`}
+        >
+          {hoverLabel && (
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider">
+              {hoverLabel}
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
